@@ -28,6 +28,12 @@ callers can render a tombstone instead of a 404.
 Applies a partial update to the mutable profile fields. Email changes require a
 verification round-trip before they take effect.
 
+### `deleteUser(userId)`
+
+Soft-deletes a user by setting the `isActive` flag to `false`. The account row
+and its profile data are retained, and `getUser(userId)` continues to return
+the account with `isActive: false`.
+
 ## Configuration
 
 | Setting | Default | Description |
@@ -36,6 +42,9 @@ verification round-trip before they take effect.
 | `DATABASE_URL` | — | Postgres connection string. |
 | `SESSION_TTL` | `3600` | Session token lifetime in seconds. |
 | `BCRYPT_ROUNDS` | `12` | Cost factor used when hashing passwords. |
+| `REDIS_URL` | — | Redis connection string used for caching. |
+| `CACHE_TTL` | `900` | Cache entry lifetime in seconds (15-minute TTL). |
+| `RATE_LIMIT` | `100` | Maximum requests per minute per client. |
 
 ## Security
 
