@@ -28,6 +28,12 @@ callers can render a tombstone instead of a 404.
 Applies a partial update to the mutable profile fields. Email changes require a
 verification round-trip before they take effect.
 
+### `deleteUser(userId)`
+
+Soft-deletes an account by setting its `isActive` flag to `false`. The row is
+retained so `getUser(userId)` can still return the tombstone profile; no
+credentials or profile fields are erased.
+
 ## Configuration
 
 | Setting | Default | Description |
@@ -36,9 +42,18 @@ verification round-trip before they take effect.
 | `DATABASE_URL` | — | Postgres connection string. |
 | `SESSION_TTL` | `3600` | Session token lifetime in seconds. |
 | `BCRYPT_ROUNDS` | `12` | Cost factor used when hashing passwords. |
+| `REDIS_URL` | — | Redis connection string used for the response cache. |
+| `REDIS_CACHE_TTL` | `900` | Cache TTL in seconds (15 minutes). |
+| `RATE_LIMIT` | `100` | Maximum requests per minute per client. |
 
 ## Security
 
 Passwords are hashed with bcrypt and never logged. Session tokens are JWTs
 signed with the service key; the `exp` claim is enforced on every request and
 tokens are rejected once the account is deactivated.
+
+- Passwords are stored only as bcrypt hashes; plaintext passwords are never
+  persisted, returned, or written to logs.
+- JWT tokens carry an `exp` claim and expire after `SESSION_TTL` seconds; expired
+  or tampered tokens are rejected before any database access.
+- Requests are rate limited to 100 requests per minute per client.
